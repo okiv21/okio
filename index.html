@@ -192,16 +192,24 @@
   .con-cmd b{color:var(--green); font-weight:400}
   .con-cmd .p{color:var(--green)}
   .cur{animation:blink 1s step-end infinite}
-  .grid{display:grid; grid-template-columns:repeat(19,1fr); gap:3px; margin-bottom:13px}
-  .cell{
-    aspect-ratio:1; border-radius:2px; background:#111c17;
-    border:1px solid #16241e; transition:background .18s ease, box-shadow .18s ease, border-color .18s ease;
+  .stages{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+  .stage{display:flex; align-items:center; gap:10px; font-size:11px}
+  .st-name{width:70px; flex:0 0 auto; color:var(--muted); transition:color .3s}
+  .stage.on .st-name{color:var(--dim)}
+  .st-track{
+    flex:1; height:6px; border-radius:3px; background:#101a15;
+    border:1px solid #16241e; overflow:hidden;
   }
-  .cell.pass{background:var(--green); border-color:var(--green); box-shadow:0 0 7px rgba(0,232,138,.55)}
-  .cell.fail{background:#e03b3b; border-color:#e03b3b; box-shadow:0 0 7px rgba(224,59,59,.5)}
-  .cell.fix{background:var(--green2); border-color:var(--green2); box-shadow:0 0 12px rgba(123,255,196,.85)}
+  .st-track i{
+    display:block; height:100%; width:0; border-radius:3px;
+    background:linear-gradient(90deg, var(--green), var(--green2));
+    box-shadow:0 0 9px rgba(0,232,138,.6);
+    transition:width .42s cubic-bezier(.35,.75,.3,1);
+  }
+  .st-val{width:22px; flex:0 0 auto; text-align:right; color:#2b463a; transition:color .3s}
+  .st-val.on{color:var(--green)}
   .con-foot{
-    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    display:flex; align-items:baseline; gap:10px;
     padding-top:11px; border-top:1px solid var(--line); font-size:11.5px;
   }
   .con-foot .lbl{color:var(--muted)}
@@ -514,13 +522,13 @@
   </div>
   <aside class="hero-art" aria-hidden="true">
     <div class="console">
-      <div class="con-bar"><i></i><i></i><i></i><span>optiedge · verification console</span></div>
+      <div class="con-bar"><i></i><i></i><i></i><span>oki · systems</span></div>
       <div class="con-body">
         <div class="con-cmd"><span class="p">$</span> <span id="conCmd"></span><b class="cur">_</b></div>
-        <div class="grid" id="conGrid"></div>
+        <div class="stages" id="conStages"></div>
         <div class="con-foot">
-          <span><span class="lbl">pass </span><span class="val muted" id="conPass">--</span></span>
-          <span><span class="lbl">cost </span><span class="val muted" id="conCost">--</span></span>
+          <span class="lbl">result</span>
+          <span class="val muted" id="conResult">--</span>
         </div>
       </div>
     </div>
@@ -1150,44 +1158,49 @@
   buildRow(document.querySelector('[data-mq="a"]'), ROW_A);
   buildRow(document.querySelector('[data-mq="b"]'), ROW_B);
 
-  /* ================= verification console ==================
-     Replays the project's actual headline result. 76 items run bare: 57 pass,
-     19 fail (74.6%). The repair loop and a second opinion then rescue 16 of
-     those 19, leaving 3 (96.5%). Failing item positions come from a seeded
-     generator so the pattern looks organic but never changes between loads. */
+  /* ================= systems console ==================
+     Cycles every project through its own real pipeline, five stages each,
+     ending on that project's measured headline number. Deliberately not tied
+     to one project: the point is the range, and that each one ends in a
+     number rather than an adjective. */
   var scrollPct = 0;
-  var grid = document.getElementById("conGrid"),
-      cmdEl = document.getElementById("conCmd"),
-      passEl = document.getElementById("conPass"),
-      costEl = document.getElementById("conCost");
+  var stagesEl = document.getElementById("conStages"),
+      cmdEl    = document.getElementById("conCmd"),
+      resultEl = document.getElementById("conResult");
 
-  var N = 76, cells = [];
-  for (var ci = 0; ci < N; ci++) {
-    var c = document.createElement("div");
-    c.className = "cell";
-    grid.appendChild(c);
-    cells.push(c);
-  }
+  var PROJECTS = [
+    { cmd: "run --project mood2market",
+      stages: ["ingest", "features", "train", "backtest", "deploy"],
+      result: "63.9% directional accuracy" },
+    { cmd: "run --project busylab",
+      stages: ["ingest", "repair", "detect", "test", "deploy"],
+      result: "100% on a 169-name benchmark" },
+    { cmd: "run --project forgeai",
+      stages: ["brief", "plan", "generate", "review", "ship"],
+      result: "11 agents, idea to codebase" },
+    { cmd: "run --project optiedge",
+      stages: ["author", "verify", "run", "repair", "report"],
+      result: "96.5% verified at 1/5 the cost" },
+    { cmd: "run --project jarvis",
+      stages: ["listen", "transcribe", "reason", "act", "speak"],
+      result: "local speech, zero cost" }
+  ];
+  var STAGE_N = 5, rows = [];
 
-  /* mulberry32: same sequence every time, so the layout is stable */
-  function seeded(seed){
-    return function(){
-      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
+  for (var s = 0; s < STAGE_N; s++) {
+    var row = document.createElement("div");
+    row.className = "stage";
+    row.innerHTML = '<span class="st-name"></span>' +
+                    '<span class="st-track"><i></i></span>' +
+                    '<span class="st-val">ok</span>';
+    stagesEl.appendChild(row);
+    rows.push({
+      root: row,
+      name: row.querySelector(".st-name"),
+      fill: row.querySelector(".st-track i"),
+      val:  row.querySelector(".st-val")
+    });
   }
-  var rnd = seeded(20260831);
-  var order = [];
-  for (var i = 0; i < N; i++) order.push(i);
-  for (var j = order.length - 1; j > 0; j--) {
-    var k = Math.floor(rnd() * (j + 1)), tmp = order[j];
-    order[j] = order[k]; order[k] = tmp;
-  }
-  var FAILED = order.slice(0, 19);      /* 57/76 = 74.6% */
-  var STUBBORN = FAILED.slice(0, 3);    /* still failing after escalation */
-  var RESCUED = FAILED.slice(3);        /* 73/76 = 96.5% */
 
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 
@@ -1202,52 +1215,59 @@
     });
   }
 
-  function setStat(pass, cost, live){
-    passEl.textContent = pass;
-    costEl.textContent = cost;
-    passEl.classList.toggle("muted", !live);
-    costEl.classList.toggle("muted", !live);
-  }
-
-  function reset(){
-    cells.forEach(function(c){ c.className = "cell"; });
-    cmdEl.textContent = "";
-    setStat("--", "--", false);
+  function loadProject(p){
+    rows.forEach(function(r, i){
+      r.name.textContent = p.stages[i];
+      r.root.classList.remove("on");
+      r.val.classList.remove("on");
+      r.val.textContent = "";
+      /* kill the transition for the reset so bars do not animate backwards */
+      r.fill.style.transition = "none";
+      r.fill.style.width = "0%";
+      void r.fill.offsetWidth;
+      r.fill.style.transition = "";
+    });
+    resultEl.textContent = "--";
+    resultEl.classList.add("muted");
   }
 
   function staticState(){
-    /* reduced motion: show the finished second run, no animation */
-    cmdEl.textContent = "optiedge run --arm C --runs 3";
-    cells.forEach(function(c){ c.className = "cell pass"; });
-    STUBBORN.forEach(function(idx){ cells[idx].className = "cell fail"; });
-    setStat("96.5%", "$0.000613/run", true);
+    var p = PROJECTS[0];
+    cmdEl.textContent = p.cmd;
+    rows.forEach(function(r, i){
+      r.name.textContent = p.stages[i];
+      r.root.classList.add("on");
+      r.val.classList.add("on");
+      r.fill.style.width = "100%";
+    });
+    resultEl.textContent = p.result;
+    resultEl.classList.remove("muted");
   }
 
   async function runConsole(){
+    var n = 0;
     for (;;) {
-      reset();
-      await sleep(700);
-
-      await type("optiedge run --arm B1 --runs 3", 42);
-      await sleep(380);
-      for (var a = 0; a < N; a++) {
-        cells[a].className = "cell " + (FAILED.indexOf(a) > -1 ? "fail" : "pass");
-        await sleep(24);
-      }
-      setStat("74.6%", "$0.000159/run", true);
-      await sleep(1500);
-
-      await type("optiedge run --arm C  (repair + escalate)", 32);
+      var p = PROJECTS[n % PROJECTS.length];
+      n++;
+      cmdEl.textContent = "";
+      loadProject(p);
       await sleep(420);
-      for (var b = 0; b < RESCUED.length; b++) {
-        var cell = cells[RESCUED[b]];
-        cell.className = "cell fix";
-        await sleep(70);
-        cell.className = "cell pass";
-        await sleep(40);
+
+      await type(p.cmd, 38);
+      await sleep(300);
+
+      for (var i = 0; i < STAGE_N; i++) {
+        rows[i].root.classList.add("on");
+        rows[i].fill.style.width = "100%";
+        await sleep(430);
+        rows[i].val.textContent = "ok";
+        rows[i].val.classList.add("on");
+        await sleep(90);
       }
-      setStat("96.5%", "$0.000613/run", true);
-      await sleep(4600);   /* hold on the result, it is the point of the loop */
+
+      resultEl.textContent = p.result;
+      resultEl.classList.remove("muted");
+      await sleep(2600);
     }
   }
 

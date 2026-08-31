@@ -167,15 +167,46 @@
   #home{padding-top:126px; padding-bottom:70px; min-height:88vh; display:flex; flex-direction:column; justify-content:flex-start}
   .hero-grid{display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:34px; align-items:center}
   .hero-art{position:relative}
-  .hero-art pre{
-    margin:0; font-family:var(--mono); font-size:10.5px; line-height:1.24;
-    color:var(--green); opacity:.82; white-space:pre; letter-spacing:.4px;
-    text-shadow:0 0 10px rgba(0,232,138,.35); user-select:none;
-  }
   .hero-art::after{
-    content:""; position:absolute; inset:-30px -20px; pointer-events:none; z-index:-1;
-    background:radial-gradient(closest-side, rgba(0,232,138,.09), transparent 72%);
+    content:""; position:absolute; inset:-40px -30px; pointer-events:none; z-index:-1;
+    background:radial-gradient(closest-side, rgba(0,232,138,.10), transparent 72%);
   }
+  .console{
+    border:1px solid var(--line2); border-radius:11px; overflow:hidden;
+    background:linear-gradient(180deg, #0a110e, #070c0a);
+    box-shadow:0 24px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(0,232,138,.05) inset;
+    font-family:var(--mono);
+  }
+  .con-bar{
+    display:flex; align-items:center; gap:6px; padding:9px 13px;
+    border-bottom:1px solid var(--line); background:rgba(255,255,255,.02);
+  }
+  .con-bar i{width:8px; height:8px; border-radius:50%; background:#243a31}
+  .con-bar i:first-child{background:#2c4c3d}
+  .con-bar span{margin-left:8px; font-size:10.5px; color:var(--muted); letter-spacing:.6px}
+  .con-body{padding:15px 15px 13px}
+  .con-cmd{
+    font-size:11.5px; color:var(--dim); min-height:2.6em; line-height:1.5;
+    margin-bottom:12px; white-space:pre-wrap; word-break:break-word;
+  }
+  .con-cmd b{color:var(--green); font-weight:400}
+  .con-cmd .p{color:var(--green)}
+  .cur{animation:blink 1s step-end infinite}
+  .grid{display:grid; grid-template-columns:repeat(19,1fr); gap:3px; margin-bottom:13px}
+  .cell{
+    aspect-ratio:1; border-radius:2px; background:#111c17;
+    border:1px solid #16241e; transition:background .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .cell.pass{background:var(--green); border-color:var(--green); box-shadow:0 0 7px rgba(0,232,138,.55)}
+  .cell.fail{background:#e03b3b; border-color:#e03b3b; box-shadow:0 0 7px rgba(224,59,59,.5)}
+  .cell.fix{background:var(--green2); border-color:var(--green2); box-shadow:0 0 12px rgba(123,255,196,.85)}
+  .con-foot{
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    padding-top:11px; border-top:1px solid var(--line); font-size:11.5px;
+  }
+  .con-foot .lbl{color:var(--muted)}
+  .con-foot .val{color:var(--green); font-weight:500}
+  .con-foot .val.muted{color:var(--muted); font-weight:400}
   .status{
     display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:12px;
     color:var(--green); border:1px solid rgba(0,232,138,.3); background:rgba(0,232,138,.06);
@@ -481,7 +512,19 @@
     </a>
   </div>
   </div>
-  <aside class="hero-art" aria-hidden="true"><pre id="ascii"></pre></aside>
+  <aside class="hero-art" aria-hidden="true">
+    <div class="console">
+      <div class="con-bar"><i></i><i></i><i></i><span>optiedge · verification console</span></div>
+      <div class="con-body">
+        <div class="con-cmd"><span class="p">$</span> <span id="conCmd"></span><b class="cur">_</b></div>
+        <div class="grid" id="conGrid"></div>
+        <div class="con-foot">
+          <span><span class="lbl">pass </span><span class="val muted" id="conPass">--</span></span>
+          <span><span class="lbl">cost </span><span class="val muted" id="conCost">--</span></span>
+        </div>
+      </div>
+    </div>
+  </aside>
  </div>
   <div class="metrics">
     <div class="metric"><b data-count="7">0</b><span>systems shipped</span></div>
@@ -1107,64 +1150,108 @@
   buildRow(document.querySelector('[data-mq="a"]'), ROW_A);
   buildRow(document.querySelector('[data-mq="b"]'), ROW_B);
 
-  /* ================= ascii operator ==================
-     A figure at a terminal. Every row is exactly 36 columns so the box rules
-     line up; the three screen rows and the keyboard row are the only parts
-     that change. The bottom screen row is driven by scroll position, so the
-     art doubles as the page's completion meter. */
-  var SCREEN_W = 26;
-  function pad(s, n){
-    s = String(s);
-    if (s.length >= n) return s.slice(0, n);
-    return s + new Array(n - s.length + 1).join(" ");
-  }
-  var SCREENS = [
-    ["> optiedge run --arm C", "> 76 items x 3 runs"],
-    ["> pytest -q ....... ok", "> pass rate 96.5%"],
-    ["> ci [93.4, 99.1]",      "> cost $0.000613/run"],
-    ["> forgeai: 11 agents",   "> artifacts written"],
-    ["> git push origin main", "> deploy ok"]
-  ];
-  var KEYS = 13;
+  /* ================= verification console ==================
+     Replays the project's actual headline result. 76 items run bare: 57 pass,
+     19 fail (74.6%). The repair loop and a second opinion then rescue 16 of
+     those 19, leaving 3 (96.5%). Failing item positions come from a seeded
+     generator so the pattern looks organic but never changes between loads. */
+  var scrollPct = 0;
+  var grid = document.getElementById("conGrid"),
+      cmdEl = document.getElementById("conCmd"),
+      passEl = document.getElementById("conPass"),
+      costEl = document.getElementById("conCost");
 
-  function frame(s1, s2, bar, pressed, caret){
-    var keys = "";
-    for (var k = 0; k < KEYS; k++) keys += (k === pressed ? "##" : "[]");
-    return [
-      "            .-''''''''-.            ",
-      "           /            \\           ",
-      "          |   .-.  .-.   |          ",
-      "          |   '-'  '-'   |          ",
-      "          |      ..      |          ",
-      "           \\   '----'   /           ",
-      "           '-.________.-'           ",
-      "           ____|    |____           ",
-      "          /     |__|     \\          ",
-      "         /                \\         ",
-      "  ______/                  \\______  ",
-      " |                                | ",
-      " |  .--------------------------.  | ",
-      " |  |" + pad("  " + s1, SCREEN_W) + "|  | ",
-      " |  |" + pad("  " + s2 + caret, SCREEN_W) + "|  | ",
-      " |  |" + pad("  " + bar, SCREEN_W) + "|  | ",
-      " |  '--------------------------'  | ",
-      " |   " + keys + "   | ",
-      " |________________________________| ",
-      " '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~' "
-    ].join("\n");
+  var N = 76, cells = [];
+  for (var ci = 0; ci < N; ci++) {
+    var c = document.createElement("div");
+    c.className = "cell";
+    grid.appendChild(c);
+    cells.push(c);
   }
 
-  var asciiEl = document.getElementById("ascii");
-  var tick = 0, scrollPct = 0;
-  function drawAscii(){
-    var pair = SCREENS[Math.floor(tick / 8) % SCREENS.length];
-    var filled = Math.round(scrollPct / 100 * 12);
-    var bar = "[" + new Array(filled + 1).join("#") +
-              new Array(12 - filled + 1).join(".") + "] " + scrollPct + "%";
-    asciiEl.textContent = frame(pair[0], pair[1], bar, tick % KEYS, (tick % 2 ? "_" : " "));
+  /* mulberry32: same sequence every time, so the layout is stable */
+  function seeded(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
   }
-  drawAscii();
-  if (!reduce) setInterval(function(){ tick++; drawAscii(); }, 240);
+  var rnd = seeded(20260831);
+  var order = [];
+  for (var i = 0; i < N; i++) order.push(i);
+  for (var j = order.length - 1; j > 0; j--) {
+    var k = Math.floor(rnd() * (j + 1)), tmp = order[j];
+    order[j] = order[k]; order[k] = tmp;
+  }
+  var FAILED = order.slice(0, 19);      /* 57/76 = 74.6% */
+  var STUBBORN = FAILED.slice(0, 3);    /* still failing after escalation */
+  var RESCUED = FAILED.slice(3);        /* 73/76 = 96.5% */
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function type(text, speed){
+    return new Promise(function(done){
+      var i = 0;
+      (function step(){
+        cmdEl.textContent = text.slice(0, ++i);
+        if (i < text.length) setTimeout(step, speed);
+        else done();
+      })();
+    });
+  }
+
+  function setStat(pass, cost, live){
+    passEl.textContent = pass;
+    costEl.textContent = cost;
+    passEl.classList.toggle("muted", !live);
+    costEl.classList.toggle("muted", !live);
+  }
+
+  function reset(){
+    cells.forEach(function(c){ c.className = "cell"; });
+    cmdEl.textContent = "";
+    setStat("--", "--", false);
+  }
+
+  function staticState(){
+    /* reduced motion: show the finished second run, no animation */
+    cmdEl.textContent = "optiedge run --arm C --runs 3";
+    cells.forEach(function(c){ c.className = "cell pass"; });
+    STUBBORN.forEach(function(idx){ cells[idx].className = "cell fail"; });
+    setStat("96.5%", "$0.000613/run", true);
+  }
+
+  async function runConsole(){
+    for (;;) {
+      reset();
+      await sleep(700);
+
+      await type("optiedge run --arm B1 --runs 3", 42);
+      await sleep(380);
+      for (var a = 0; a < N; a++) {
+        cells[a].className = "cell " + (FAILED.indexOf(a) > -1 ? "fail" : "pass");
+        await sleep(24);
+      }
+      setStat("74.6%", "$0.000159/run", true);
+      await sleep(1500);
+
+      await type("optiedge run --arm C  (repair + escalate)", 32);
+      await sleep(420);
+      for (var b = 0; b < RESCUED.length; b++) {
+        var cell = cells[RESCUED[b]];
+        cell.className = "cell fix";
+        await sleep(70);
+        cell.className = "cell pass";
+        await sleep(40);
+      }
+      setStat("96.5%", "$0.000613/run", true);
+      await sleep(4600);   /* hold on the result, it is the point of the loop */
+    }
+  }
+
+  if (reduce) staticState(); else runConsole();
 
   /* ================= everything that starts after boot ================= */
   function startPage(){
@@ -1267,7 +1354,6 @@
     var max = document.documentElement.scrollHeight - window.innerHeight;
     scrollPct = max > 0 ? Math.min(100, Math.max(0, Math.round(window.scrollY / max * 100))) : 0;
     progress.style.width = scrollPct + "%";
-    drawAscii();
 
     var y = window.scrollY + 130, cur = null;
     sections.forEach(function(s){ if (s.offsetTop <= y) cur = s; });

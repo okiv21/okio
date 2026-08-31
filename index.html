@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Oki Oluwanimosadi Victor — ML / AI Engineer</title>
+<title>Oki Oluwanimosadi Victor | ML / AI Engineer</title>
 <meta name="description" content="Portfolio of Oki Oluwanimosadi Victor, ML/AI Engineer. Multi-agent systems, LLM evaluation research, forecasting and production analytics platforms." />
 <meta name="author" content="Oki Oluwanimosadi Victor" />
-<meta property="og:title" content="Oki Oluwanimosadi Victor — ML / AI Engineer" />
+<meta property="og:title" content="Oki Oluwanimosadi Victor | ML / AI Engineer" />
 <meta property="og:description" content="Multi-agent systems, LLM evaluation research, forecasting and production analytics platforms." />
 <meta property="og:type" content="website" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23050807'/><text x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%2300e88a' text-anchor='middle'>O</text></svg>" />
 <style>
@@ -18,7 +19,7 @@
     --bg:#050807; --bg2:#080d0b; --panel:#0b1210;
     --line:#17241e; --line2:#1f3229;
     --ink:#e9f3ed; --dim:#a9c2b6; --muted:#6f8c7e;
-    --green:#00e88a; --green2:#7bffc4;
+    --green:#00e88a; --green2:#7bffc4; --red:#ff4d4d;
     --glow:rgba(0,232,138,.22);
     --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -28,9 +29,9 @@
   html{scroll-behavior:smooth; scroll-padding-top:84px}
   body{
     margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans);
-    font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
+    font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden;
   }
+  /* dot/grid field */
   body::before{
     content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
     background:
@@ -39,6 +40,11 @@
     background-size:64px 64px;
     -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 78%);
     mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 78%);
+  }
+  /* CRT scanlines */
+  body::after{
+    content:""; position:fixed; inset:0; z-index:3; pointer-events:none; opacity:.5;
+    background:repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.16) 2px 4px);
   }
   #cursorGlow{
     position:fixed; width:520px; height:520px; border-radius:50%; z-index:0;
@@ -51,17 +57,36 @@
   button{font:inherit; cursor:pointer}
   ::selection{background:rgba(0,232,138,.28); color:#fff}
 
-  /* ---------- loader ---------- */
-  #loader{
+  /* ---------- boot sequence ---------- */
+  #boot{
     position:fixed; inset:0; z-index:999; background:var(--bg);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; transition:opacity .55s ease, visibility .55s ease;
+    padding:24px; transition:opacity .5s ease, visibility .5s ease;
   }
-  #loader.done{opacity:0; visibility:hidden}
-  .load-name{font-family:var(--mono); font-size:13px; letter-spacing:3px; color:var(--muted); text-transform:uppercase}
-  .load-bar{width:min(300px,62vw); height:2px; background:var(--line2); position:relative; overflow:hidden}
-  .load-bar i{position:absolute; inset:0 100% 0 0; background:var(--green); box-shadow:0 0 14px var(--green)}
-  .load-pct{font-family:var(--mono); font-size:12px; color:var(--green)}
+  #boot.done{opacity:0; visibility:hidden}
+  .boot-inner{width:min(560px,94vw); font-family:var(--mono); font-size:13px}
+  .boot-log{color:var(--muted); min-height:132px; line-height:1.85}
+  .boot-log .ok{color:var(--green)}
+  .boot-log .err{color:var(--red)}
+  .boot-log .dim{color:#3d5449}
+  .boot-title{
+    font-family:var(--mono); font-size:clamp(15px,3.4vw,20px); color:var(--ink);
+    letter-spacing:1px; margin-bottom:20px; position:relative;
+  }
+  .boot-bar{height:2px; background:var(--line2); position:relative; overflow:hidden; margin-top:18px}
+  .boot-bar i{position:absolute; inset:0 100% 0 0; background:var(--green); box-shadow:0 0 14px var(--green)}
+  .boot-skip{margin-top:14px; font-size:11px; color:#3d5449; letter-spacing:1px}
+
+  /* glitch text */
+  .glitch{position:relative; display:inline-block}
+  .glitch::before,.glitch::after{
+    content:attr(data-text); position:absolute; left:0; top:0; width:100%;
+    background:var(--bg); overflow:hidden; pointer-events:none;
+  }
+  .glitch::before{color:var(--green); clip-path:inset(0 0 55% 0); animation:gl1 2.4s infinite linear alternate-reverse}
+  .glitch::after{color:var(--red); clip-path:inset(58% 0 0 0); animation:gl2 3.1s infinite linear alternate-reverse}
+  @keyframes gl1{0%,88%,100%{transform:translate(0,0)}90%{transform:translate(-3px,-1px)}94%{transform:translate(2px,1px)}}
+  @keyframes gl2{0%,86%,100%{transform:translate(0,0)}92%{transform:translate(3px,1px)}96%{transform:translate(-2px,-1px)}}
 
   /* ---------- nav ---------- */
   header{
@@ -70,23 +95,21 @@
     border-bottom:1px solid transparent; transition:border-color .3s, background .3s;
   }
   header.stuck{border-bottom-color:var(--line); background:rgba(5,8,7,.9)}
-  .nav{max-width:var(--max); margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:20px; position:relative}
+  .nav{max-width:var(--max); margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:18px; position:relative}
   .brand{display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:14px; font-weight:700; letter-spacing:.5px}
   .brand img{width:30px; height:30px; border-radius:50%; border:1px solid var(--line2)}
   .brand b{color:var(--green)}
-  .nav-links{margin-left:auto; display:flex; gap:4px; align-items:center}
+  .nav-links{margin-left:auto; display:flex; gap:2px; align-items:center}
   .nav-links a{
-    font-family:var(--mono); font-size:12.5px; color:var(--dim); padding:7px 11px;
+    font-family:var(--mono); font-size:12.5px; color:var(--dim); padding:7px 10px;
     border-radius:6px; transition:color .2s, background .2s; position:relative;
   }
   .nav-links a:hover{color:var(--green); background:rgba(0,232,138,.07)}
   .nav-links a.active{color:var(--green)}
-  .nav-links a.active::after{
-    content:""; position:absolute; left:11px; right:11px; bottom:2px; height:1px; background:var(--green);
-  }
+  .nav-links a.active::after{content:""; position:absolute; left:10px; right:10px; bottom:2px; height:1px; background:var(--green)}
   .nav-cta{
     font-family:var(--mono); font-size:12.5px; padding:7px 14px; border-radius:6px;
-    border:1px solid var(--green); color:var(--green); transition:.2s;
+    border:1px solid var(--green); color:var(--green); transition:.2s; margin-left:6px;
   }
   .nav-cta:hover{background:var(--green); color:#04120b; box-shadow:0 0 18px var(--glow)}
   .burger{display:none; margin-left:auto; background:none; border:1px solid var(--line2); color:var(--green); border-radius:6px; padding:6px 10px; font-family:var(--mono); font-size:13px}
@@ -101,9 +124,35 @@
   .eyebrow::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--line2),transparent)}
   h2.title{font-size:clamp(26px,4vw,38px); line-height:1.15; margin:0 0 12px; letter-spacing:-.5px}
   .lede{color:var(--dim); max-width:66ch; margin:0 0 40px; font-size:16.5px}
+  .churn{color:var(--muted); opacity:.85}
 
   .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(.2,.7,.3,1), transform .7s cubic-bezier(.2,.7,.3,1)}
   .reveal.in{opacity:1; transform:none}
+
+  /* spotlight surface, from the OPTIEDGE effects set */
+  .spot{position:relative}
+  .spot::before{
+    content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px;
+    background:radial-gradient(240px circle at var(--x,50%) var(--y,50%), rgba(0,232,138,.55), transparent 65%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite:exclude; opacity:0; transition:opacity .25s ease; pointer-events:none; z-index:2;
+  }
+  .spot::after{
+    content:""; position:absolute; inset:0; border-radius:inherit;
+    background:radial-gradient(320px circle at var(--x,50%) var(--y,50%), rgba(0,232,138,.06), transparent 60%);
+    opacity:0; transition:opacity .25s ease; pointer-events:none; z-index:1;
+  }
+  .spot:hover::before,.spot:hover::after{opacity:1}
+  .shine{position:relative; overflow:hidden}
+  .shine::after{
+    content:""; position:absolute; top:-20%; bottom:-20%; width:36%; left:-50%;
+    transform:skewX(-22deg); background:linear-gradient(90deg,transparent,rgba(255,255,255,.30),transparent);
+    opacity:0; pointer-events:none;
+  }
+  .shine:hover::after{opacity:1; animation:sweep .8s ease forwards}
+  @keyframes sweep{to{left:120%}}
+  .magnet{transition:transform .18s ease; will-change:transform}
 
   /* ---------- hero ---------- */
   #home{padding-top:150px; padding-bottom:80px; min-height:88vh; display:flex; flex-direction:column; justify-content:center}
@@ -115,10 +164,7 @@
   .status i{width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 9px var(--green); animation:pulse 2s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
   .hero-hi{font-family:var(--mono); color:var(--green); font-size:15px; margin:0 0 12px}
-  h1{
-    font-size:clamp(38px,7.4vw,74px); line-height:1.02; margin:0 0 18px;
-    letter-spacing:-2px; font-weight:700;
-  }
+  h1{font-size:clamp(34px,7.2vw,72px); line-height:1.04; margin:0 0 18px; letter-spacing:-2px; font-weight:700}
   h1 .g{
     background:linear-gradient(120deg,var(--green) 0%, var(--green2) 55%, var(--green) 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -128,21 +174,23 @@
   @keyframes blink{50%{opacity:0}}
   .hero-copy{color:var(--dim); max-width:60ch; font-size:17px; margin:0 0 34px}
   .hero-copy b{color:var(--ink); font-weight:600}
-  .btns{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:38px}
+  .btns{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:34px}
   .btn{
     font-family:var(--mono); font-size:13.5px; padding:12px 22px; border-radius:7px;
     border:1px solid var(--green); color:#04120b; background:var(--green); transition:.22s;
     display:inline-flex; align-items:center; gap:8px;
   }
-  .btn:hover{transform:translateY(-2px); box-shadow:0 10px 30px var(--glow)}
+  .btn:hover{box-shadow:0 10px 30px var(--glow)}
   .btn.ghost{background:transparent; color:var(--green)}
   .btn.ghost:hover{background:rgba(0,232,138,.09)}
-  .socials{display:flex; gap:8px; flex-wrap:wrap}
+  .socials{display:flex; gap:9px; flex-wrap:wrap; align-items:center}
   .socials a{
+    display:inline-flex; align-items:center; gap:9px;
     font-family:var(--mono); font-size:12.5px; color:var(--muted); border:1px solid var(--line);
     padding:8px 14px; border-radius:6px; transition:.2s;
   }
-  .socials a:hover{color:var(--green); border-color:var(--green); background:rgba(0,232,138,.06); transform:translateY(-2px)}
+  .socials a svg{width:15px; height:15px; fill:currentColor; transition:fill .2s}
+  .socials a:hover{color:var(--green); border-color:var(--green); background:rgba(0,232,138,.06)}
   .metrics{display:flex; flex-wrap:wrap; gap:34px; margin-top:52px; padding-top:30px; border-top:1px solid var(--line)}
   .metric b{display:block; font-family:var(--mono); font-size:clamp(22px,3.4vw,30px); color:var(--green); line-height:1.1}
   .metric span{font-size:12.5px; color:var(--muted); font-family:var(--mono)}
@@ -169,6 +217,18 @@
     overflow:hidden; margin-bottom:30px; transition:border-color .3s;
   }
   .project:hover{border-color:var(--line2)}
+  /* rotating border beam on the featured research card */
+  .beam{position:relative}
+  .beam::before{
+    content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; z-index:0;
+    background:conic-gradient(from var(--a,0deg), transparent 0deg, rgba(0,232,138,.85) 22deg, transparent 55deg);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite:exclude; animation:spin 6s linear infinite; pointer-events:none;
+  }
+  @property --a{syntax:'<angle>'; initial-value:0deg; inherits:false}
+  @keyframes spin{to{--a:360deg}}
+  .project > *{position:relative; z-index:1}
   .p-head{padding:26px 28px 0; display:flex; flex-wrap:wrap; align-items:baseline; gap:12px}
   .p-flag{
     font-family:var(--mono); font-size:11px; letter-spacing:1.4px; text-transform:uppercase;
@@ -176,6 +236,7 @@
     padding:4px 10px; border-radius:100px;
   }
   .p-name{font-size:26px; font-weight:700; margin:0; letter-spacing:-.5px}
+  .p-name em{font-style:normal; color:var(--muted); font-weight:400; font-size:19px}
   .p-body{padding:14px 28px 24px}
   .p-desc{color:var(--dim); margin:0 0 18px; max-width:78ch}
   .p-stats{display:flex; flex-wrap:wrap; gap:26px; margin:0 0 18px; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
@@ -209,19 +270,12 @@
   .dots i.on{background:var(--green); width:18px; border-radius:3px}
   .c-count{margin-left:auto; font-family:var(--mono); font-size:11.5px; color:var(--muted)}
 
-  .placeholder{
-    margin:22px 28px 24px; border:1px dashed var(--line2); border-radius:9px; padding:44px 20px;
-    text-align:center; font-family:var(--mono); font-size:12.5px; color:var(--muted); background:var(--bg2);
-  }
-  .placeholder b{display:block; color:var(--dim); margin-bottom:6px; font-weight:500}
-
-  /* secondary grid */
   .more-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px}
   .mini{
     border:1px solid var(--line); border-radius:12px; background:var(--panel); overflow:hidden;
     display:flex; flex-direction:column; transition:.28s;
   }
-  .mini:hover{transform:translateY(-4px); border-color:rgba(0,232,138,.35)}
+  .mini:hover{border-color:rgba(0,232,138,.35)}
   .mini .thumb{height:132px; overflow:hidden; border-bottom:1px solid var(--line)}
   .mini .thumb img{width:100%; height:100%; object-fit:cover; filter:grayscale(.5); transition:.4s}
   .mini:hover .thumb img{filter:none; transform:scale(1.04)}
@@ -230,7 +284,7 @@
   .mini p{color:var(--muted); font-size:14px; margin:0 0 14px; flex:1}
   .mini .p-links{margin-top:auto}
 
-  /* ---------- experience ---------- */
+  /* ---------- timeline (experience + education) ---------- */
   .timeline{position:relative; padding-left:26px}
   .timeline::before{content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--line2)}
   .job{position:relative; padding-bottom:34px}
@@ -245,9 +299,35 @@
   .job p{color:var(--dim); margin:0 0 12px; font-size:15px; max-width:74ch}
 
   /* ---------- skills ---------- */
+  .marquee{
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    background:var(--bg2); padding:20px 0; margin:0 0 34px; overflow:hidden; position:relative;
+  }
+  .marquee::before,.marquee::after{
+    content:""; position:absolute; top:0; bottom:0; width:110px; z-index:2; pointer-events:none;
+  }
+  .marquee::before{left:0; background:linear-gradient(90deg,var(--bg2),transparent)}
+  .marquee::after{right:0; background:linear-gradient(270deg,var(--bg2),transparent)}
+  .mq-row{display:flex; width:max-content; gap:14px; padding:7px 0}
+  .mq-row.a{animation:scrollL 42s linear infinite}
+  .mq-row.b{animation:scrollR 48s linear infinite}
+  @keyframes scrollL{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes scrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  .marquee:hover .mq-row{animation-play-state:paused}
+  .chip{
+    display:inline-flex; align-items:center; gap:9px; flex:0 0 auto;
+    border:1px solid var(--line2); background:var(--panel); border-radius:8px;
+    padding:9px 15px; font-family:var(--mono); font-size:12.5px; color:var(--dim);
+    transition:border-color .25s, color .25s, background .25s;
+  }
+  .chip:hover{border-color:var(--green); color:var(--green); background:rgba(0,232,138,.06)}
+  .chip img{width:20px; height:20px; filter:grayscale(1) opacity(.72); transition:filter .25s}
+  .chip:hover img{filter:none}
+  .chip.inv img{filter:grayscale(1) invert(1) opacity(.72)}
+  .chip.inv:hover img{filter:invert(1)}
+
   .skill-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(268px,1fr)); gap:18px}
-  .skill{border:1px solid var(--line); border-radius:12px; padding:22px; background:var(--panel); transition:.28s}
-  .skill:hover{border-color:rgba(0,232,138,.32); transform:translateY(-3px)}
+  .skill{border:1px solid var(--line); border-radius:12px; padding:22px; background:var(--panel); transition:border-color .28s}
   .skill h4{margin:0 0 14px; font-size:15px; font-family:var(--mono); color:var(--green); letter-spacing:.4px}
   .skill .tags{margin:0}
 
@@ -257,48 +337,63 @@
   .contact-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; margin-bottom:38px; text-align:left}
   .ccard{
     border:1px solid var(--line); border-radius:12px; padding:22px; background:var(--panel);
-    transition:.28s; display:block;
+    transition:border-color .28s; display:block;
   }
-  .ccard:hover{border-color:var(--green); transform:translateY(-4px); box-shadow:0 14px 40px rgba(0,0,0,.5)}
-  .ccard span{font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:1.2px; text-transform:uppercase; display:block; margin-bottom:8px}
+  .ccard .ch{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .ccard .ch svg{width:14px; height:14px; fill:var(--muted); transition:fill .25s}
+  .ccard:hover .ch svg{fill:var(--green)}
+  .ccard span{font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:1.2px; text-transform:uppercase}
   .ccard b{font-size:15px; font-weight:600; word-break:break-word}
+  .ccard:hover{border-color:var(--green)}
   .ccard:hover b{color:var(--green)}
 
   footer{border-top:1px solid var(--line); margin-top:40px; position:relative; z-index:1}
   .foot{
     max-width:var(--max); margin:0 auto; padding:26px 22px; display:flex; flex-wrap:wrap;
-    gap:14px; justify-content:space-between; font-family:var(--mono); font-size:12px; color:var(--muted);
+    gap:14px; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:12px; color:var(--muted);
   }
-  .foot a:hover{color:var(--green)}
+  .foot .fl{display:flex; gap:14px; align-items:center}
+  .foot .fl a{display:inline-flex; align-items:center; gap:7px; transition:color .2s}
+  .foot .fl a svg{width:14px; height:14px; fill:currentColor}
+  .foot .fl a:hover{color:var(--green)}
 
+  @media(max-width:900px){
+    .nav-links{gap:0}
+    .nav-links a{padding:7px 8px; font-size:12px}
+  }
   @media(max-width:820px){
     .about-grid{grid-template-columns:1fr; gap:30px}
     .photo-wrap{max-width:230px}
     .nav-links{
       display:none; position:absolute; top:100%; left:0; right:0; flex-direction:column;
-      background:rgba(5,8,7,.98); border-bottom:1px solid var(--line); padding:10px 16px 16px; gap:2px;
-      align-items:stretch;
+      background:var(--bg); border-bottom:1px solid var(--line); padding:10px 16px 16px; gap:2px;
+      align-items:stretch; box-shadow:0 20px 44px rgba(0,0,0,.65);
     }
     .nav-links.open{display:flex}
-    .nav-links a{padding:11px 6px}
-    .nav-cta{margin-top:8px; text-align:center}
+    .nav-links a{padding:11px 6px; font-size:13px}
+    .nav-cta{margin:8px 0 0; text-align:center}
     .burger{display:block}
     section{padding:70px 20px}
     .p-head,.p-body,.slide,.c-ctl{padding-left:20px; padding-right:20px}
     .metrics{gap:24px}
+    body::after{opacity:.3}
   }
   @media(prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
     .reveal{opacity:1; transform:none}
+    .mq-row{animation:none !important}
   }
 </style>
 </head>
 <body>
 
-<div id="loader">
-  <div class="load-name">Oki Oluwanimosadi Victor</div>
-  <div class="load-bar"><i id="loadFill"></i></div>
-  <div class="load-pct" id="loadPct">0%</div>
+<div id="boot">
+  <div class="boot-inner">
+    <div class="boot-title"><span class="glitch" data-text="OKI_OLUWANIMOSADI_VICTOR">OKI_OLUWANIMOSADI_VICTOR</span></div>
+    <div class="boot-log" id="bootLog"></div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+    <div class="boot-skip">press any key to skip</div>
+  </div>
 </div>
 
 <div id="cursorGlow"></div>
@@ -311,13 +406,13 @@
     </a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">MENU</button>
     <div class="nav-links" id="navLinks">
-      <a href="#home">Home</a>
       <a href="#about">About</a>
       <a href="#work">Work</a>
       <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
       <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
-      <a class="nav-cta" href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">Résumé ↗</a>
+      <a class="nav-cta magnet" href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">Résumé ↗</a>
     </div>
   </nav>
 </header>
@@ -328,39 +423,51 @@
 <section id="home">
   <div class="status"><i></i> Open to ML / AI Engineer roles</div>
   <p class="hero-hi">Hey, I'm</p>
-  <h1>Oki Oluwanimosadi <span class="g">Victor</span></h1>
+  <h1><span data-scramble>Oki Oluwanimosadi</span> <span class="g" data-scramble>Victor</span></h1>
   <p class="hero-role"><span id="typed"></span><span class="caret">_</span></p>
   <p class="hero-copy">
-    I build AI systems end to end — from data pipeline to trained model to deployed interface — and
-    then I <b>measure whether they actually work</b>. Multi-agent pipelines, forecasting models,
-    production analytics, and research into how far open-weight models can be pushed.
+    I build AI systems end to end, from data pipeline to trained model to deployed interface,
+    and then I <b>measure whether they actually work</b>. Multi-agent pipelines, forecasting
+    models, production analytics, and research into how far open-weight models can be pushed.
   </p>
   <div class="btns">
-    <a class="btn" href="#work">View selected work</a>
-    <a class="btn ghost" href="#contact">Get in touch</a>
+    <a class="btn shine magnet" href="#work">View selected work</a>
+    <a class="btn ghost shine magnet" href="#contact">Get in touch</a>
   </div>
   <div class="socials">
-    <a href="https://github.com/okiv21" target="_blank" rel="noopener">[ GitHub ]</a>
-    <a href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener">[ LinkedIn ]</a>
-    <a href="mailto:mosadioki@gmail.com">[ Email ]</a>
-    <a href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">[ Résumé ]</a>
+    <a href="https://github.com/okiv21" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      GitHub
+    </a>
+    <a href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+      LinkedIn
+    </a>
+    <a href="mailto:mosadioki@gmail.com">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+      Email
+    </a>
+    <a href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+      Résumé
+    </a>
   </div>
   <div class="metrics">
-    <div class="metric"><b>7</b><span>systems shipped</span></div>
-    <div class="metric"><b>138</b><span>benchmark items authored</span></div>
-    <div class="metric"><b>900+</b><span>tests written</span></div>
+    <div class="metric"><b data-count="7">0</b><span>systems shipped</span></div>
+    <div class="metric"><b data-count="138">0</b><span>benchmark items authored</span></div>
+    <div class="metric"><b data-count="900" data-suffix="+">0</b><span>tests written</span></div>
     <div class="metric"><b>BSc</b><span>Lancaster University</span></div>
   </div>
 </section>
 
 <!-- ============ ABOUT ============ -->
 <section id="about" class="reveal">
-  <div class="eyebrow">01 — About</div>
-  <h2 class="title">Data science with engineering discipline.</h2>
+  <div class="eyebrow">01 / About</div>
+  <h2 class="title" data-scramble>Data science with engineering discipline.</h2>
   <div class="about-grid">
     <div>
       <div class="photo-wrap"><img class="photo" src="assets/img/avatar.jpg" alt="Oki Oluwanimosadi Victor" /></div>
-      <div class="facts">
+      <div class="facts spot">
         <div class="fact"><span>Location</span><b>Lagos, Nigeria</b></div>
         <div class="fact"><span>Focus</span><b>ML / AI Engineering</b></div>
         <div class="fact"><span>Degree</span><b>BSc Computer Science</b></div>
@@ -374,7 +481,7 @@
         model training and evaluation, deployment, and the automation that keeps it all running</b>.
       </p>
       <p>
-        What I care about most is the part that usually gets skipped — <b>knowing whether the thing
+        What I care about most is the part that usually gets skipped: <b>knowing whether the thing
         works</b>. That means deterministic verification instead of vibes, confidence intervals
         instead of single numbers, and guardrails that stop a language model inventing a figure it
         cannot support. It is the through-line in everything below, from statistical gates in a
@@ -391,29 +498,30 @@
 
 <!-- ============ WORK ============ -->
 <section id="work">
-  <div class="eyebrow reveal">02 — Selected work</div>
-  <h2 class="title reveal">Things I built, and what they proved.</h2>
+  <div class="eyebrow reveal">02 / Selected work</div>
+  <h2 class="title reveal" data-scramble>Things I built, and what they proved.</h2>
   <p class="lede reveal">
-    Applied machine learning, evaluation research, analytics and automation — built with
+    Applied machine learning, evaluation research, analytics and automation, built with
     production-minded tooling, end to end from data pipeline to deployed interface.
   </p>
 
   <!-- OPTIEDGE -->
-  <article class="project reveal">
+  <article class="project beam reveal">
     <div class="p-head">
       <span class="p-flag">Research · ongoing</span>
-      <h3 class="p-name">OPTIEDGE — Open-Model Task Engine</h3>
+      <h3 class="p-name">OPTIEDGE <em>· Open-Model Task Engine</em></h3>
     </div>
     <div class="p-body">
       <p class="p-desc">
         A research engine asking one question: can free open-weight models, given automatic
-        verification and the right scaffolding, match frontier models at a fraction of the cost — and
-        where can't they? I hand-authored a 138-item benchmark (76 development, 50 sealed held-out,
-        12 natural-language-to-SQL), every item verified against a reference solution before any model
-        saw it, and every specification written to resist memorisation so it measures reasoning rather
-        than recall. A feedback-conditioned repair loop returns the exact failing test output to the
-        model and escalates what it cannot fix to a second model. Nothing is judged by another model:
-        scoring is running pytest, or executing SQL and comparing result sets.
+        verification and the right scaffolding, match frontier models at a fraction of the cost,
+        and where can't they? I hand-authored a 138-item benchmark (76 development, 50 sealed
+        held-out, 12 natural-language-to-SQL), every item verified against a reference solution
+        before any model saw it, and every specification written to resist memorisation so it
+        measures reasoning rather than recall. A feedback-conditioned repair loop returns the exact
+        failing test output to the model and escalates what it cannot fix to a second model.
+        Nothing is judged by another model: scoring is running pytest, or executing SQL and
+        comparing result sets.
       </p>
       <div class="p-stats">
         <div><b>74.6% → 96.5%</b><span>pass rate, bare vs scaffolded</span></div>
@@ -427,8 +535,8 @@
         <span class="tag">Mutation testing</span><span class="tag">OpenRouter</span>
       </div>
       <div class="p-links">
-        <a href="https://github.com/okiv21/OPTIEDGE" target="_blank" rel="noopener">View GitHub →</a>
-        <a href="https://github.com/okiv21/OPTIEDGE/blob/main/docs/WRITEUP.md" target="_blank" rel="noopener">Read the write-up →</a>
+        <a class="shine" href="https://github.com/okiv21/OPTIEDGE" target="_blank" rel="noopener">View GitHub →</a>
+        <a class="shine" href="https://github.com/okiv21/OPTIEDGE/blob/main/docs/WRITEUP.md" target="_blank" rel="noopener">Read the write-up →</a>
       </div>
     </div>
     <div class="carousel" data-carousel>
@@ -438,7 +546,7 @@
         <figure class="slide light"><img src="assets/img/optiedge-2.png" alt="Paired effect sizes with confidence intervals against a zero line" loading="lazy" />
           <figcaption>Paired differences with 95% confidence intervals. Intervals crossing zero are marked inconclusive rather than reported as wins.</figcaption></figure>
         <figure class="slide light"><img src="assets/img/optiedge-3.png" alt="Heatmap matrix of which benchmark items each pipeline solved" loading="lazy" />
-          <figcaption>Item-level difficulty across all five arms — which questions each pipeline actually solved, rather than an average that hides the failures.</figcaption></figure>
+          <figcaption>Item-level difficulty across all five arms: which questions each pipeline actually solved, rather than an average that hides the failures.</figcaption></figure>
       </div></div>
       <div class="c-ctl">
         <button data-prev aria-label="Previous slide">‹</button>
@@ -453,16 +561,16 @@
   <article class="project reveal">
     <div class="p-head">
       <span class="p-flag">Flagship build</span>
-      <h3 class="p-name">ForgeAI — AI Product Studio</h3>
+      <h3 class="p-name">ForgeAI <em>· AI Product Studio</em></h3>
     </div>
     <div class="p-body">
       <p class="p-desc">
         An AI product studio that turns a plain-English app idea into a working starter codebase.
-        Eleven specialist agents — PM, database architect, backend, UI/UX, frontend, review, QA,
-        security, fixes, DevOps and docs — run in sequence to produce the PRD, schema, API, interface,
-        tests and deploy plan. Built on Next.js and FastAPI, with models routed per agent across free
-        and low-cost tiers to balance quality against spend, and shipped on Vercel, Render and
-        Supabase with GitHub Actions CI/CD.
+        Eleven specialist agents (PM, database architect, backend, UI/UX, frontend, review, QA,
+        security, fixes, DevOps and docs) run in sequence to produce the PRD, schema, API,
+        interface, tests and deploy plan. Built on Next.js and FastAPI, with models routed per
+        agent across free and low-cost tiers to balance quality against spend, and shipped on
+        Vercel, Render and Supabase with GitHub Actions CI/CD.
       </p>
       <div class="p-stats">
         <div><b>11</b><span>specialist agents</span></div>
@@ -474,7 +582,7 @@
         <span class="tag">Multi-agent</span><span class="tag">Supabase</span><span class="tag">Vercel</span>
         <span class="tag">GitHub Actions</span>
       </div>
-      <div class="p-links"><a href="https://github.com/okiv21/FORGEAI" target="_blank" rel="noopener">View GitHub →</a></div>
+      <div class="p-links"><a class="shine" href="https://github.com/okiv21/FORGEAI" target="_blank" rel="noopener">View GitHub →</a></div>
     </div>
     <div class="carousel" data-carousel>
       <div class="viewport"><div class="track">
@@ -500,18 +608,18 @@
   <article class="project reveal">
     <div class="p-head">
       <span class="p-flag">Production platform</span>
-      <h3 class="p-name">BusyLab — Automated Business Analytics</h3>
+      <h3 class="p-name">BusyLab <em>· Automated Business Analytics</em></h3>
     </div>
     <div class="p-body">
       <p class="p-desc">
         A full-stack analytics engine, around 14,000 lines of Python, that ingests messy real-world
         sales spreadsheets, repairs structural damage and inconsistent formats, and returns ranked
         plain-language findings in place of manual dashboard work. A three-layer column detection
-        system — weighted keywords, content profiling, then targeted user confirmation — reached 100%
+        system (weighted keywords, content profiling, then targeted user confirmation) reached 100%
         accuracy on a 169-name benchmark spanning Shopify, WooCommerce and accounting exports.
-        Statistical rigour is enforced with Benjamini-Hochberg correction and dual significance gates
-        to suppress false findings, and LLM output guardrails reject any model-generated number or
-        unsupported claim.
+        Statistical rigour is enforced with Benjamini-Hochberg correction and dual significance
+        gates to suppress false findings, and LLM output guardrails reject any model-generated
+        number or unsupported claim.
       </p>
       <div class="p-stats">
         <div><b>~14,000</b><span>lines of Python</span></div>
@@ -524,7 +632,7 @@
         <span class="tag">PostgreSQL</span><span class="tag">SciPy</span><span class="tag">statsmodels</span>
         <span class="tag">Supabase</span>
       </div>
-      <div class="p-links"><a href="https://github.com/okiv21/BusyLab" target="_blank" rel="noopener">View GitHub →</a></div>
+      <div class="p-links"><a class="shine" href="https://github.com/okiv21/BusyLab" target="_blank" rel="noopener">View GitHub →</a></div>
     </div>
     <div class="carousel" data-carousel>
       <div class="viewport"><div class="track">
@@ -533,7 +641,7 @@
         <figure class="slide"><img src="assets/img/busylab-2.png" alt="BusyLab column detection screen showing every column matched automatically and confirmed" loading="lazy" />
           <figcaption>Three-layer column detection reads the file and matches every field automatically, asking only where it is genuinely unsure.</figcaption></figure>
         <figure class="slide"><img src="assets/img/busylab-3.png" alt="BusyLab finding board attributing an average monthly fall to one product with contributions for and against" loading="lazy" />
-          <figcaption>A ranked finding in plain English, with per-product contributions — including the parts moving against the headline.</figcaption></figure>
+          <figcaption>A ranked finding in plain English, with per-product contributions, including the parts moving against the headline.</figcaption></figure>
       </div></div>
       <div class="c-ctl">
         <button data-prev aria-label="Previous slide">‹</button>
@@ -548,14 +656,15 @@
   <article class="project reveal">
     <div class="p-head">
       <span class="p-flag">Dissertation project</span>
-      <h3 class="p-name">Mood2Market — Sentiment &amp; Price Forecasting</h3>
+      <h3 class="p-name">Mood2Market <em>· Sentiment &amp; Price Forecasting</em></h3>
     </div>
     <div class="p-body">
       <p class="p-desc">
-        A Bitcoin sentiment and price forecasting system. FinBERT scores GDELT news and Reddit posts,
-        then PyTorch models — a stacked LSTM and a TCN — forecast BTC price against an ARIMA baseline,
-        all served through a live Streamlit dashboard with real-time data ingestion. In a three-model
-        bake-off the stacked LSTM reached 63.9% directional accuracy, 18.7 points above the baseline.
+        A Bitcoin sentiment and price forecasting system. FinBERT scores GDELT news and Reddit
+        posts, then PyTorch models (a stacked LSTM and a TCN) forecast BTC price against an ARIMA
+        baseline, all served through a live Streamlit dashboard with real-time data ingestion. In a
+        three-model bake-off the stacked LSTM reached 63.9% directional accuracy, 18.7 points above
+        the baseline.
       </p>
       <div class="p-stats">
         <div><b>63.9%</b><span>directional accuracy</span></div>
@@ -567,8 +676,8 @@
         <span class="tag">ARIMA</span><span class="tag">FinBERT</span><span class="tag">Streamlit</span>
       </div>
       <div class="p-links">
-        <a href="https://github.com/okiv21/MOOD2MARKET" target="_blank" rel="noopener">View repo →</a>
-        <a href="https://github.com/okiv21/MOOD2MARKET#key-results" target="_blank" rel="noopener">View results →</a>
+        <a class="shine" href="https://github.com/okiv21/MOOD2MARKET" target="_blank" rel="noopener">View repo →</a>
+        <a class="shine" href="https://github.com/okiv21/MOOD2MARKET#key-results" target="_blank" rel="noopener">View results →</a>
       </div>
     </div>
     <div class="carousel" data-carousel>
@@ -593,41 +702,41 @@
 
   <div class="eyebrow reveal" style="margin-top:64px">Also built</div>
   <div class="more-grid">
-    <article class="mini reveal">
+    <article class="mini spot reveal">
       <div class="thumb"><img src="assets/img/jarvis-1.jpg" alt="Jarvis source code beside a glowing voice orb interface" loading="lazy" /></div>
       <div class="in">
-        <h4>Jarvis — Local Voice Assistant</h4>
+        <h4>Jarvis · Local Voice Assistant</h4>
         <p>
           End-to-end voice assistant in Python: wake word, speech-to-text, LLM reasoning and speech
           back, with recognition running locally for privacy and zero cost. Agentic tool-calling
-          carries out real OS actions from plain speech, with a salvage-and-retry layer that recovers
-          from malformed model output.
+          carries out real OS actions from plain speech, with a salvage-and-retry layer that
+          recovers from malformed model output.
         </p>
         <div class="tags">
           <span class="tag">Whisper</span><span class="tag">LLaMA 3</span><span class="tag">Tool-calling</span>
         </div>
-        <div class="p-links"><a href="https://github.com/okiv21/JARVIS" target="_blank" rel="noopener">View GitHub →</a></div>
+        <div class="p-links"><a class="shine" href="https://github.com/okiv21/JARVIS" target="_blank" rel="noopener">View GitHub →</a></div>
       </div>
     </article>
 
-    <article class="mini reveal">
+    <article class="mini spot reveal">
       <div class="in">
-        <h4>HiredAI — Job Search Agent</h4>
+        <h4>HiredAI · Job Search Agent</h4>
         <p>
-          An autonomous agent that scrapes remote-friendly boards, scores every listing against my CV
-          with Sentence-BERT, drafts tailored application material with Llama 3.3 70B, then queues
-          each match for one-click review — with visa-sponsorship filtering.
+          An autonomous agent that scrapes remote-friendly boards, scores every listing against my
+          CV with Sentence-BERT, drafts tailored application material with Llama 3.3 70B, then
+          queues each match for one-click review, with visa-sponsorship filtering.
         </p>
         <div class="tags">
           <span class="tag">Sentence-BERT</span><span class="tag">Groq</span><span class="tag">Playwright</span>
         </div>
-        <div class="p-links"><a href="https://github.com/okiv21/HIREDAI" target="_blank" rel="noopener">View GitHub →</a></div>
+        <div class="p-links"><a class="shine" href="https://github.com/okiv21/HIREDAI" target="_blank" rel="noopener">View GitHub →</a></div>
       </div>
     </article>
 
-    <article class="mini reveal">
+    <article class="mini spot reveal">
       <div class="in">
-        <h4>Clarify Me — E-learning App</h4>
+        <h4>Clarify Me · E-learning App</h4>
         <p>
           A mobile learning app built with Flutter and Firebase, letting students post academic
           questions and receive video responses from teachers and peers, with an automated test
@@ -636,7 +745,7 @@
         <div class="tags">
           <span class="tag">Flutter</span><span class="tag">Firebase</span><span class="tag">Appium</span>
         </div>
-        <div class="p-links"><a href="https://github.com/okiv21/CLARIFY-ME" target="_blank" rel="noopener">View GitHub →</a></div>
+        <div class="p-links"><a class="shine" href="https://github.com/okiv21/CLARIFY-ME" target="_blank" rel="noopener">View GitHub →</a></div>
       </div>
     </article>
   </div>
@@ -644,20 +753,20 @@
 
 <!-- ============ EXPERIENCE ============ -->
 <section id="experience" class="reveal">
-  <div class="eyebrow">03 — Experience</div>
-  <h2 class="title">Where I've worked.</h2>
+  <div class="eyebrow">03 / Experience</div>
+  <h2 class="title" data-scramble>Where I've worked.</h2>
   <p class="lede">Industry exposure in telecom data services, analytics workflows and operational systems.</p>
   <div class="timeline">
     <div class="job">
-      <div class="when">Jul — Sept 2025</div>
+      <div class="when">Jul to Sept 2025</div>
       <h4>Data Intern</h4>
       <div class="org">Bluechip Technologies · 9mobile Support Team, Data Services · Lagos, Nigeria</div>
       <p>
-        Wrote and optimised queries across large-scale telecom systems — BigData (Gauss) and PrestoDB
-        via DBeaver — to extract, transform and validate datasets for client reporting. Handled usage
-        reports, MSISDN checks and line-activity analysis, translating technical output into insights
-        for both technical and non-technical stakeholders, and monitored data flows with reruns to
-        keep pipeline updates timely and reliable.
+        Wrote and optimised queries across large-scale telecom systems, BigData (Gauss) and
+        PrestoDB via DBeaver, to extract, transform and validate datasets for client reporting.
+        Handled usage reports, MSISDN checks and line-activity analysis, translating technical
+        output into insights for both technical and non-technical stakeholders, and monitored data
+        flows with reruns to keep pipeline updates timely and reliable.
       </p>
       <div class="tags">
         <span class="tag">SQL</span><span class="tag">PrestoDB</span><span class="tag">DBeaver</span>
@@ -669,20 +778,56 @@
       <h4>Operations Intern</h4>
       <div class="org">White Rock Agro</div>
       <p>
-        Supported cashew processing machinery, troubleshot technical issues, and improved production
-        output through close operational monitoring.
+        Supported cashew processing machinery, troubleshot technical issues, and improved
+        production output through close operational monitoring.
       </p>
       <div class="tags">
         <span class="tag">Operations</span><span class="tag">Monitoring</span><span class="tag">Problem solving</span>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ EDUCATION ============ -->
+<section id="education" class="reveal">
+  <div class="eyebrow">04 / Education</div>
+  <h2 class="title" data-scramble>What I studied.</h2>
+  <p class="lede">Computer Science at Lancaster, with an engineering foundation before it.</p>
+  <div class="timeline">
     <div class="job">
-      <div class="when">2023 — 2026</div>
+      <div class="when">Sept 2023 to July 2026</div>
       <h4>BSc Computer Science</h4>
       <div class="org">Lancaster University</div>
       <p>
         Relevant modules: Deep Learning, Computer Vision, Distributed Systems, Advanced Security,
-        Languages and Compilation. Google DeepMind AI Workshop participant (2025).
+        Languages and Compilation. Dissertation work became Mood2Market, the sentiment and price
+        forecasting system above.
+      </p>
+      <div class="tags">
+        <span class="tag">Deep Learning</span><span class="tag">Computer Vision</span>
+        <span class="tag">Distributed Systems</span><span class="tag">Advanced Security</span>
+        <span class="tag">Languages and Compilation</span>
+      </div>
+    </div>
+    <div class="job">
+      <div class="when">Sept 2021 to July 2022</div>
+      <h4>Foundation Degree, Engineering</h4>
+      <div class="org">Heriot-Watt University</div>
+      <p>Engineering foundation programme taken before transferring into Computer Science.</p>
+    </div>
+    <div class="job">
+      <div class="when">Sept 2016 to July 2019</div>
+      <h4>WASSCE</h4>
+      <div class="org">West African Senior School Certificate Examination</div>
+    </div>
+    <div class="job">
+      <div class="when">Alongside</div>
+      <h4>Beyond the syllabus</h4>
+      <div class="org">Workshops and volunteering</div>
+      <p>
+        Google DeepMind AI Workshop participant (2025). Student volunteer and Computer Science Club
+        member at Lancaster University (2024 to 2026). Human rights campaigner with Amnesty
+        International (2024).
       </p>
     </div>
   </div>
@@ -690,14 +835,22 @@
 
 <!-- ============ SKILLS ============ -->
 <section id="skills" class="reveal">
-  <div class="eyebrow">04 — Skills</div>
-  <h2 class="title">The toolkit.</h2>
+  <div class="eyebrow">05 / Skills</div>
+  <h2 class="title" data-scramble>The toolkit.</h2>
   <p class="lede">
     A practical toolkit across machine learning, LLM and agentic AI, evaluation and statistics,
     analytics, APIs and cloud deployment.
   </p>
+</section>
+
+<div class="marquee" id="marquee" aria-hidden="true">
+  <div class="mq-row a" data-mq="a"></div>
+  <div class="mq-row b" data-mq="b"></div>
+</div>
+
+<section style="padding-top:0">
   <div class="skill-grid">
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; machine_learning</h4>
       <div class="tags">
         <span class="tag">PyTorch</span><span class="tag">scikit-learn</span><span class="tag">FinBERT</span>
@@ -705,7 +858,7 @@
         <span class="tag">ARIMA</span><span class="tag">spaCy</span><span class="tag">CUDA</span>
       </div>
     </div>
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; llm_and_agents</h4>
       <div class="tags">
         <span class="tag">LangGraph</span><span class="tag">Multi-agent orchestration</span>
@@ -714,7 +867,7 @@
         <span class="tag">Ollama</span><span class="tag">OpenRouter</span><span class="tag">Groq</span>
       </div>
     </div>
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; evaluation_and_stats</h4>
       <div class="tags">
         <span class="tag">Benchmark design</span><span class="tag">Deterministic verification</span>
@@ -723,7 +876,7 @@
         <span class="tag">Mutation testing</span><span class="tag">pytest</span>
       </div>
     </div>
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; data_and_analytics</h4>
       <div class="tags">
         <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">pandas</span>
@@ -732,7 +885,7 @@
         <span class="tag">SQLite</span><span class="tag">DBeaver</span><span class="tag">PrestoDB</span>
       </div>
     </div>
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; engineering_and_cloud</h4>
       <div class="tags">
         <span class="tag">Next.js</span><span class="tag">FastAPI</span><span class="tag">Flask</span>
@@ -741,7 +894,7 @@
         <span class="tag">GitHub Actions</span><span class="tag">REST APIs</span><span class="tag">Concurrency</span>
       </div>
     </div>
-    <div class="skill">
+    <div class="skill spot">
       <h4>&gt; languages</h4>
       <div class="tags">
         <span class="tag">Python</span><span class="tag">TypeScript</span><span class="tag">Java</span>
@@ -754,29 +907,47 @@
 
 <!-- ============ CONTACT ============ -->
 <section id="contact" class="reveal">
-  <div class="eyebrow" style="justify-content:center">05 — Contact</div>
-  <h2 class="title">Let's build something measurable.</h2>
+  <div class="eyebrow" style="justify-content:center">06 / Contact</div>
+  <h2 class="title" data-scramble>Let's build something measurable.</h2>
   <p class="lede">
     I'm open to ML / AI Engineer and Data Scientist opportunities. The fastest way to reach me is
-    email — I answer every message.
+    email, and I answer every message.
   </p>
   <div class="contact-grid">
-    <a class="ccard" href="mailto:mosadioki@gmail.com"><span>Email</span><b>mosadioki@gmail.com</b></a>
-    <a class="ccard" href="tel:+2349025509157"><span>Phone</span><b>+234 902 550 9157</b></a>
-    <a class="ccard" href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener"><span>LinkedIn</span><b>Connect →</b></a>
-    <a class="ccard" href="https://github.com/okiv21" target="_blank" rel="noopener"><span>GitHub</span><b>View code →</b></a>
+    <a class="ccard spot" href="mailto:mosadioki@gmail.com">
+      <div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg><span>Email</span></div>
+      <b>mosadioki@gmail.com</b>
+    </a>
+    <a class="ccard spot" href="tel:+2349025509157">
+      <div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg><span>Phone</span></div>
+      <b>+234 902 550 9157</b>
+    </a>
+    <a class="ccard spot" href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener">
+      <div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg><span>LinkedIn</span></div>
+      <b>Connect →</b>
+    </a>
+    <a class="ccard spot" href="https://github.com/okiv21" target="_blank" rel="noopener">
+      <div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></div>
+      <b>View code →</b>
+    </a>
   </div>
-  <a class="btn" href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">Download résumé ↓</a>
+  <a class="btn shine magnet" href="assets/Oki_Oluwanimosadi_Victor_CV.pdf" target="_blank" rel="noopener">Download résumé ↓</a>
 </section>
 
 </main>
 
 <footer>
   <div class="foot">
-    <div>© <span id="yr">2026</span> Oki Oluwanimosadi Victor — Lagos, Nigeria</div>
-    <div>
-      <a href="https://github.com/okiv21" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener">LinkedIn</a> ·
+    <div>© <span id="yr">2026</span> Oki Oluwanimosadi Victor · Lagos, Nigeria</div>
+    <div class="fl">
+      <a href="https://github.com/okiv21" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        GitHub
+      </a>
+      <a href="https://www.linkedin.com/in/oluwanimosadi-oki-161926220/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
+        LinkedIn
+      </a>
       <a href="mailto:mosadioki@gmail.com">Email</a>
     </div>
   </div>
@@ -786,72 +957,200 @@
 (function(){
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var GLYPHS = "!<>-_\\/[]{}=+*^?#01ABCDEF";
 
-  /* ---- loader ---- */
-  var fill = document.getElementById("loadFill"),
-      pct  = document.getElementById("loadPct"),
-      ldr  = document.getElementById("loader"),
-      p = 0, timer = null;
+  /* ================= boot sequence ================= */
+  var boot = document.getElementById("boot"),
+      bootLog = document.getElementById("bootLog"),
+      bootFill = document.getElementById("bootFill"),
+      bootDone = false, bootTimers = [];
 
-  function finish(){
-    if (!ldr) return;
-    ldr.classList.add("done");
-    setTimeout(function(){ if (ldr && ldr.parentNode) ldr.parentNode.removeChild(ldr); }, 600);
-  }
-  if (reduce) {
-    finish();
-  } else {
-    timer = setInterval(function(){
-      p += Math.random() * 16 + 6;
-      if (p >= 100) { p = 100; clearInterval(timer); setTimeout(finish, 260); }
-      fill.style.right = (100 - p) + "%";
-      pct.textContent = Math.floor(p) + "%";
-    }, 90);
-    /* safety net: never trap the visitor behind the loader */
-    setTimeout(function(){ clearInterval(timer); finish(); }, 4000);
-  }
-
-  /* ---- typed role line ---- */
-  var roles = [
-    "ML / AI Engineer",
-    "Multi-agent systems",
-    "LLM evaluation research",
-    "Forecasting & analytics"
+  var LINES = [
+    {t:'> init portfolio.sys',                       c:'dim',  d:120},
+    {t:'> loading assets ......... ok',              c:'ok',   d:260},
+    {t:'> ERROR: unverified claim detected',         c:'err',  d:420},
+    {t:'> recheck: 76 items x 3 runs ... ok',        c:'ok',   d:520},
+    {t:'> access granted',                           c:'ok',   d:300}
   ];
-  var el = document.getElementById("typed"), ri = 0, ci = 0, del = false;
-  if (reduce) {
-    el.textContent = roles[0];
-  } else {
-    (function tick(){
-      var word = roles[ri];
-      ci += del ? -1 : 1;
-      el.textContent = word.slice(0, ci);
-      var wait = del ? 40 : 75;
-      if (!del && ci === word.length) { del = true; wait = 1600; }
-      else if (del && ci === 0) { del = false; ri = (ri + 1) % roles.length; wait = 320; }
-      setTimeout(tick, wait);
-    })();
+
+  function endBoot(){
+    if (bootDone) return;
+    bootDone = true;
+    bootTimers.forEach(clearTimeout);
+    if (bootFill) bootFill.style.right = "0%";
+    boot.classList.add("done");
+    setTimeout(function(){ if (boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 560);
+    startPage();
   }
 
-  /* ---- cursor glow ---- */
-  var glow = document.getElementById("cursorGlow");
-  if (!reduce && window.matchMedia("(pointer:fine)").matches) {
+  if (reduce) {
+    endBoot();
+  } else {
+    var acc = 0;
+    LINES.forEach(function(line, i){
+      acc += line.d;
+      bootTimers.push(setTimeout(function(){
+        var div = document.createElement("div");
+        div.className = line.c;
+        div.textContent = line.t;
+        bootLog.appendChild(div);
+        bootFill.style.right = (100 - ((i + 1) / LINES.length) * 100) + "%";
+      }, acc));
+    });
+    bootTimers.push(setTimeout(endBoot, acc + 460));
+    /* safety net and skip */
+    bootTimers.push(setTimeout(endBoot, 5000));
+    window.addEventListener("keydown", endBoot, {once:true});
+    boot.addEventListener("click", endBoot, {once:true});
+  }
+
+  /* ================= decrypt / scramble reveal ================= */
+  function scramble(el){
+    var target = el.dataset.text || el.textContent;
+    el.dataset.text = target;
+    if (reduce) { el.textContent = target; return; }
+    var frame = 0, SPEED = 1.6, timer;
+    timer = setInterval(function(){
+      var locked = Math.floor(frame * SPEED), out = "";
+      for (var i = 0; i < target.length; i++) {
+        if (i < locked) out += target[i];
+        else if (target[i] === " ") out += " ";
+        else out += '<span class="churn">' + GLYPHS[(Math.random() * GLYPHS.length) | 0] + "</span>";
+      }
+      el.innerHTML = out;
+      if (locked >= target.length) { el.textContent = target; clearInterval(timer); }
+      frame++;
+    }, 34);
+  }
+
+  /* ================= count-up ================= */
+  function countUp(el){
+    var target = parseFloat(el.dataset.count), suffix = el.dataset.suffix || "";
+    if (reduce) { el.textContent = target.toLocaleString() + suffix; return; }
+    var start = null, dur = 1400;
+    requestAnimationFrame(function step(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.floor(target * eased).toLocaleString() + (p === 1 ? suffix : "");
+      if (p < 1) requestAnimationFrame(step);
+    });
+  }
+
+  /* ================= brand icon marquee ================= */
+  var CDN = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/";
+  /* [devicon name, label, variant, invert?]. Invert is for logos that are black on black. */
+  var ROW_A = [
+    ["python","Python","original",0], ["pytorch","PyTorch","original",0],
+    ["scikitlearn","scikit-learn","original",0], ["numpy","NumPy","original",0],
+    ["pandas","pandas","original",0], ["matplotlib","Matplotlib","original",0],
+    ["plotly","Plotly","original",0], ["jupyter","Jupyter","original",0],
+    ["postgresql","PostgreSQL","original",0], ["mysql","MySQL","original",0],
+    ["sqlite","SQLite","original",0], ["opencv","OpenCV","original",0],
+    ["pytest","pytest","original",0]
+  ];
+  var ROW_B = [
+    ["fastapi","FastAPI","original",0], ["nextjs","Next.js","original",1],
+    ["react","React","original",0], ["typescript","TypeScript","original",0],
+    ["flask","Flask","original",1], ["streamlit","Streamlit","original",0],
+    ["flutter","Flutter","original",0], ["firebase","Firebase","original",0],
+    ["supabase","Supabase","original",0], ["vercel","Vercel","original",1],
+    ["githubactions","GitHub Actions","original",0], ["git","Git","original",0],
+    ["playwright","Playwright","original",0], ["java","Java","original",0],
+    ["dart","Dart","original",0], ["c","C","original",0]
+  ];
+  function buildRow(row, items){
+    var html = "";
+    /* duplicated once so the -50% translate loops seamlessly */
+    for (var pass = 0; pass < 2; pass++) {
+      items.forEach(function(it){
+        /* not loading="lazy": the row is a horizontally translated strip, so the browser
+           defers every icon in it indefinitely and the marquee renders empty. */
+        html += '<span class="chip' + (it[3] ? " inv" : "") + '">' +
+                '<img src="' + CDN + it[0] + "/" + it[0] + "-" + it[2] + '.svg" alt="" width="20" height="20" />' +
+                it[1] + "</span>";
+      });
+    }
+    row.innerHTML = html;
+  }
+  buildRow(document.querySelector('[data-mq="a"]'), ROW_A);
+  buildRow(document.querySelector('[data-mq="b"]'), ROW_B);
+
+  /* ================= everything that starts after boot ================= */
+  function startPage(){
+    /* typed role line */
+    var roles = ["ML / AI Engineer","Multi-agent systems","LLM evaluation research","Forecasting & analytics"];
+    var el = document.getElementById("typed"), ri = 0, ci = 0, del = false;
+    if (reduce) { el.textContent = roles[0]; }
+    else {
+      (function tick(){
+        var word = roles[ri];
+        ci += del ? -1 : 1;
+        el.textContent = word.slice(0, ci);
+        var wait = del ? 40 : 75;
+        if (!del && ci === word.length) { del = true; wait = 1600; }
+        else if (del && ci === 0) { del = false; ri = (ri + 1) % roles.length; wait = 320; }
+        setTimeout(tick, wait);
+      })();
+    }
+    /* hero decrypt + counters */
+    document.querySelectorAll("#home [data-scramble]").forEach(function(n, i){
+      setTimeout(function(){ scramble(n); }, 120 + i * 220);
+    });
+    document.querySelectorAll("#home [data-count]").forEach(countUp);
+  }
+
+  /* ================= cursor glow, spotlight, magnet ================= */
+  var glow = document.getElementById("cursorGlow"), lastMag = null;
+  var fine = window.matchMedia("(pointer:fine)").matches;
+  if (!reduce && fine) {
     window.addEventListener("pointermove", function(e){
       glow.style.opacity = 1;
       glow.style.left = e.clientX + "px";
       glow.style.top  = e.clientY + "px";
+
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var sp = t.closest(".spot");
+      if (sp) {
+        var r = sp.getBoundingClientRect();
+        sp.style.setProperty("--x", (e.clientX - r.left) + "px");
+        sp.style.setProperty("--y", (e.clientY - r.top) + "px");
+      }
+      var mg = t.closest(".magnet");
+      if (lastMag && mg !== lastMag) lastMag.style.transform = "";
+      if (mg) {
+        var m = mg.getBoundingClientRect();
+        var dx = (e.clientX - (m.left + m.width / 2)) / m.width;
+        var dy = (e.clientY - (m.top + m.height / 2)) / m.height;
+        mg.style.transform = "translate(" + (dx * 6).toFixed(1) + "px," + (dy * 5).toFixed(1) + "px)";
+      }
+      lastMag = mg;
     }, {passive:true});
   }
 
-  /* ---- reveal on scroll ---- */
+  /* ================= reveal + in-view triggers ================= */
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      if (!en.isIntersecting) return;
+      en.target.classList.add("in");
+      en.target.querySelectorAll("[data-scramble]").forEach(function(s){ scramble(s); });
+      io.unobserve(en.target);
     });
   }, {threshold:0.08, rootMargin:"0px 0px -40px 0px"});
   document.querySelectorAll(".reveal").forEach(function(n){ io.observe(n); });
 
-  /* ---- nav ---- */
+  /* section titles that sit outside a .reveal wrapper */
+  var io2 = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      scramble(en.target);
+      io2.unobserve(en.target);
+    });
+  }, {threshold:0.4});
+  document.querySelectorAll("#work > [data-scramble]").forEach(function(n){ io2.observe(n); });
+
+  /* ================= nav ================= */
   var hdr = document.getElementById("hdr"),
       links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]')),
       navLinks = document.getElementById("navLinks"),
@@ -870,11 +1169,10 @@
     });
   });
 
-  var sections = links.map(function(a){ return document.querySelector(a.getAttribute("href")); })
-                      .filter(Boolean);
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
   function onScroll(){
     hdr.classList.toggle("stuck", window.scrollY > 12);
-    var y = window.scrollY + 130, cur = sections[0];
+    var y = window.scrollY + 130, cur = null;
     sections.forEach(function(s){ if (s.offsetTop <= y) cur = s; });
     links.forEach(function(a){
       a.classList.toggle("active", !!cur && a.getAttribute("href") === "#" + cur.id);
@@ -883,7 +1181,7 @@
   window.addEventListener("scroll", onScroll, {passive:true});
   onScroll();
 
-  /* ---- carousels ---- */
+  /* ================= carousels ================= */
   document.querySelectorAll("[data-carousel]").forEach(function(root){
     var track  = root.querySelector(".track"),
         slides = root.querySelectorAll(".slide"),
@@ -899,7 +1197,6 @@
       });
       count.textContent = (i + 1) + " / " + n;
     }
-
     for (var k = 0; k < n; k++) {
       (function(idx){
         var d = document.createElement("i");
@@ -907,11 +1204,9 @@
         dots.appendChild(d);
       })(k);
     }
-
     root.querySelector("[data-prev]").addEventListener("click", function(){ go(i - 1); });
     root.querySelector("[data-next]").addEventListener("click", function(){ go(i + 1); });
 
-    /* swipe */
     var x0 = null;
     root.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; }, {passive:true});
     root.addEventListener("touchend", function(e){

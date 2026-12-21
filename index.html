@@ -535,7 +535,7 @@
   </aside>
  </div>
   <div class="metrics">
-    <div class="metric"><b data-count="7">0</b><span>systems shipped</span></div>
+    <div class="metric"><b data-count="9">0</b><span>systems shipped</span></div>
     <div class="metric"><b data-count="138">0</b><span>benchmark items authored</span></div>
     <div class="metric"><b data-count="900" data-suffix="+">0</b><span>tests written</span></div>
     <div class="metric"><b>BSc</b><span>Lancaster University</span></div>
@@ -770,6 +770,97 @@
           <figcaption>BTC price overlaid with FinBERT-scored news and Reddit sentiment events.</figcaption></figure>
         <figure class="slide"><img src="assets/img/mood2market-4.jpg" alt="Line chart of ARIMA predicted versus actual Bitcoin price over the test period" loading="lazy" />
           <figcaption>The ARIMA baseline tracked against actual BTC price on the test set.</figcaption></figure>
+      </div></div>
+      <div class="c-ctl">
+        <button data-prev aria-label="Previous slide">‹</button>
+        <button data-next aria-label="Next slide">›</button>
+        <div class="dots" data-dots></div>
+        <div class="c-count" data-count></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- FLOOD RISK MAPPER -->
+  <article class="project reveal">
+    <div class="p-head">
+      <span class="p-flag">Geospatial ML · ongoing</span>
+      <h3 class="p-name">Flood Risk Mapper <em>· Nigeria, from satellite radar</em></h3>
+    </div>
+    <div class="p-body">
+      <p class="p-desc">
+        An applied ML project that maps flood risk across Nigeria in three stages: satellite water
+        segmentation, flood susceptibility, then rainfall-driven risk. A U-Net with a ResNet-34
+        encoder segments water in Sentinel-1 radar, which sees through cloud cover, and beats the
+        Otsu threshold baseline on the held-out test split by about 15 points of water IoU.
+        Evaluation is reported honestly: a separate Bolivia geographic holdout where the model
+        still trails Otsu, chip-level bootstrap uncertainty, and a threshold frozen on validation
+        data before any held-out run. The current release ships eight dated historical radar
+        maps, downloadable tiles and a rainfall batch covering all 774 Local Government Areas.
+      </p>
+      <div class="p-stats">
+        <div><b>0.699</b><span>test water IoU, U-Net</span></div>
+        <div><b>+15 pts</b><span>over the Otsu baseline</span></div>
+        <div><b>0.817</b><span>water IoU, optical model</span></div>
+        <div><b>774</b><span>LGAs in the rainfall batch</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">PyTorch</span><span class="tag">U-Net / ResNet-34</span><span class="tag">Sentinel-1 SAR</span>
+        <span class="tag">Sentinel-2</span><span class="tag">ONNX</span><span class="tag">Bootstrap CIs</span>
+        <span class="tag">Kaggle</span>
+      </div>
+      <div class="p-links"><a class="shine" href="https://github.com/okiv21/Flood-Risk-Mapper" target="_blank" rel="noopener">View GitHub →</a></div>
+    </div>
+    <div class="carousel" data-carousel>
+      <div class="viewport"><div class="track">
+        <figure class="slide light"><img src="assets/img/flood-1.png" alt="Training history of the optical model beside a matched-pixel comparison of radar and optical water IoU" loading="lazy" />
+          <figcaption>Radar against optical on identical pixels. Optical scores higher, but radar is kept for the maps because it sees through cloud.</figcaption></figure>
+        <figure class="slide light"><img src="assets/img/flood-2.png" alt="Bar chart of U-Net and Otsu water IoU on the Nigerian test chips with bootstrap whiskers" loading="lazy" />
+          <figcaption>The Nigerian test chips, with bootstrap whiskers showing how much the score depends on which scenes are included.</figcaption></figure>
+      </div></div>
+      <div class="c-ctl">
+        <button data-prev aria-label="Previous slide">‹</button>
+        <button data-next aria-label="Next slide">›</button>
+        <div class="dots" data-dots></div>
+        <div class="c-count" data-count></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- SWARMCODE -->
+  <article class="project reveal">
+    <div class="p-head">
+      <span class="p-flag">Multi-agent system</span>
+      <h3 class="p-name">SwarmCode <em>· Free-Model Coding Swarm</em></h3>
+    </div>
+    <div class="p-body">
+      <p class="p-desc">
+        A control plane for AI coding agents that runs on free-tier models only, with no
+        subscriptions. It calls OpenAI-compatible free APIs (OpenRouter, Groq, Google AI Studio,
+        Mistral, GitHub Models, local Ollama) and fails over automatically when one hits a rate
+        limit. A swarm of planner, coder, reviewer and tester agents works one objective through
+        work, verify, review and fix until it is proven done. Anti-hallucination guardrails stop
+        agents editing code they have not read or writing outside their task's scope, and every
+        completion claim is re-executed independently before a task counts as done.
+      </p>
+      <div class="p-stats">
+        <div><b>$0</b><span>free models, auto failover</span></div>
+        <div><b>Re-executed</b><span>every "done" claim</span></div>
+        <div><b>13</b><span>built-in skills, plus MCP</span></div>
+      </div>
+      <div class="tags">
+        <span class="tag">TypeScript</span><span class="tag">Multi-agent</span><span class="tag">OpenRouter</span>
+        <span class="tag">Groq</span><span class="tag">Ollama</span><span class="tag">MCP</span><span class="tag">RAG</span>
+      </div>
+      <div class="p-links"><a class="shine" href="https://github.com/okiv21/Swarm-agent" target="_blank" rel="noopener">View GitHub →</a></div>
+    </div>
+    <div class="carousel" data-carousel>
+      <div class="viewport"><div class="track">
+        <figure class="slide"><img src="assets/img/swarm-1.png" alt="Swarm Office view with planner, coder and reviewer agents working at desks" loading="lazy" />
+          <figcaption>The Swarm Office: each agent at its desk, passing tasks along the pipeline.</figcaption></figure>
+        <figure class="slide"><img src="assets/img/swarm-2.png" alt="Verified swarm run showing an independently rerun test and a discarded review finding" loading="lazy" />
+          <figcaption>A verified run: the test is rerun independently, and an unsupported review finding is discarded.</figcaption></figure>
+        <figure class="slide"><img src="assets/img/swarm-3.png" alt="Swarm task board with a task that exhausted its retries" loading="lazy" />
+          <figcaption>The swarm board, including a task that ran out of retries instead of being marked done.</figcaption></figure>
       </div></div>
       <div class="c-ctl">
         <button data-prev aria-label="Previous slide">‹</button>
